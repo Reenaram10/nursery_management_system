@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <title>NurseryApp - Shop Plants</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/style.css">
+    <style>
+        .shop-header {
+            background: white;
+            padding: 15px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .logo {
+            color: var(--dark-green);
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .search-bar {
+            flex-grow: 0.5;
+            padding: 8px 20px;
+            border: 1px solid #ddd;
+            border-radius: 25px;
+            outline: none;
+        }
+
+        .hero-banner {
+            background: linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url('https://images.unsplash.com/photo-1466692476868-aef1dfb1e735?auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+            padding: 80px 50px 30px;
+            color: white;
+            text-align: center;
+            border-radius: 0 0 30px 30px;
+            margin-bottom: 0;
+        }
+
+        .category-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            padding: 25px 50px;
+            background: #f4faf6;
+            margin-bottom: 30px;
+        }
+
+        .category-tab {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 35px;
+            border: 2px solid #ddd;
+            border-radius: 15px;
+            background: white;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            font-family: 'Outfit', sans-serif;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+        }
+
+        .category-tab img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+        }
+
+        .category-tab:hover {
+            border-color: #27ae60;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(39, 174, 96, 0.15);
+        }
+
+        .category-tab.active {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border-color: #27ae60;
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.3);
+        }
+
+        .plant-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+            padding: 0 50px;
+        }
+
+        .plant-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s;
+            border: 1px solid #f0f0f0;
+        }
+
+        .plant-card:hover {
+            transform: translateY(-10px);
+        }
+
+        .plant-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: #f9f9f9;
+        }
+
+        .plant-info {
+            padding: 20px;
+        }
+
+        .plant-price {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--dark-green);
+            margin: 10px 0;
+        }
+
+        .buy-btn {
+            width: 100%;
+            padding: 10px;
+            background: var(--primary-green);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .buy-btn:hover {
+            background: var(--dark-green);
+        }
+    </style>
+</head>
+
+<body style="display: block; background: #fff;">
+    <nav class="shop-header">
+        <a href="/" class="logo">🌿 NurseryApp</a>
+        <div style="display: flex; align-items: center; gap: 20px;">
+            <button onclick="toggleCart()"
+                style="background: #27ae60; color: white; border: none; padding: 8px 15px; border-radius: 20px; cursor: pointer; font-weight: 600;">
+                🛒 Cart (<span id="cartCount">0</span>)
+            </button>
+            <span style="font-size: 0.9rem;">Hi, <span sec:authentication="name">Customer</span></span>
+            <a href="/logout"
+                style="color: #e74c3c; text-decoration: none; font-weight: 600; font-size: 0.9rem;">Logout</a>
+        </div>
+    </nav>
+
+    <header class="hero-banner">
+        <h1 style="font-size: 3rem; margin-bottom: 10px;">Grow Your Own Jungle</h1>
+        <p style="font-size: 1.2rem;">Get premium plants, tools & seeds delivered to your doorstep.</p>
+    </header>
+
+    <!-- Category Tabs -->
+    <div class="category-tabs">
+        <button class="category-tab active" onclick="switchCategory('plants', this)">
+            <img src="https://cdn-icons-png.flaticon.com/512/628/628283.png" alt="Plants"> Plants
+        </button>
+        <button class="category-tab" onclick="switchCategory('tools', this)">
+            <img src="https://cdn-icons-png.flaticon.com/512/2917/2917995.png" alt="Tools"> Tools
+        </button>
+        <button class="category-tab" onclick="switchCategory('seeds', this)">
+            <img src="https://cdn-icons-png.flaticon.com/512/2227/2227538.png" alt="Seeds"> Seeds
+        </button>
+    </div>
+
+    <main class="plant-grid" id="plantShop">
+        <!-- Loaded via JS -->
+    </main>
+
+    <!-- Side Cart Panel -->
+    <div id="cartPanel"
+        style="position:fixed; right:-400px; top:0; width:350px; height:100%; background:white; z-index:2500; box-shadow:-5px 0 15px rgba(0,0,0,0.1); transition:0.3s; display:flex; flex-direction:column;">
+        <div
+            style="padding:20px; background:#27ae60; color:white; display:flex; justify-content:space-between; align-items:center;">
+            <h2 style="margin:0;">In Your Cart</h2>
+            <span onclick="toggleCart()" style="cursor:pointer; font-size:1.5rem;">&times;</span>
+        </div>
+        <div id="cartItems" style="flex:1; overflow-y:auto; padding:20px;">
+            <!-- Cart items here -->
+        </div>
+        <div style="padding:20px; border-top:1px solid #eee;">
+            <div style="display:flex; justify-content:space-between; margin-bottom:15px; font-weight:bold;">
+                <span>Total:</span>
+                <span id="cartTotal">$0.00</span>
+            </div>
+            <button class="buy-btn" onclick="checkoutCart()" style="width:100%;">Checkout All</button>
+        </div>
+    </div>
+
+    <!-- Modal for Plant Details and Bill -->
+    <div id="shopModal" class="modal"
+        style="display:none; position:fixed; z-index:2000; left:0; top:0; width:100%; height:100%; background:rgba(0,0,0,0.5); align-items:center; justify-content:center;">
+        <div class="modal-content"
+            style="background:white; padding:40px; border-radius:20px; width:400px; max-width:90%; position:relative;">
+            <span onclick="closeModal()"
+                style="position:absolute; right:20px; top:10px; cursor:pointer; font-size:1.5rem;">&times;</span>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <footer style="margin-top: 50px; padding: 40px; background: #f4faf6; text-align: center;">
+        <p>&copy; 2026 NurseryApp. All rights reserved.</p>
+    </footer>
+
+    <script>
+        let cart = [];
+        let shopData = { plants: [], tools: [], seeds: [] };
+        let currentCategory = 'plants';
+
+        async function loadShop() {
+            const [plants, tools, seeds] = await Promise.all([
+                fetch('/api/plants').then(res => res.json()),
+                fetch('/api/tools').then(res => res.json()),
+                fetch('/api/seeds').then(res => res.json())
+            ]);
+            shopData = { plants, tools, seeds };
+            renderCategory(currentCategory);
+        }
+
+        function switchCategory(category, btn) {
+            currentCategory = category;
+            document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            renderCategory(category);
+        }
+
+        function renderCategory(category) {
+            const grid = document.getElementById('plantShop');
+            grid.innerHTML = '';
+            const typeMap = { plants: 'plant', tools: 'tool', seeds: 'seed' };
+            const type = typeMap[category];
+            shopData[category].forEach(item => {
+                grid.innerHTML += renderItemCard(item, type);
+            });
+            if (shopData[category].length === 0) {
+                grid.innerHTML = '<p style="text-align:center; color:#999; grid-column:1/-1; padding:50px;">No items available in this category yet.</p>';
+            }
+        }
+
+
+        function renderItemCard(item, type) {
+            const icon = type === 'plant' ? '🌿' : type === 'tool' ? '🛠️' : '🌱';
+            const jsonItem = JSON.stringify(item).replace(/"/g, '&quot;');
+            return `
+                <div class="plant-card" onclick="showItemDetails(${jsonItem}, '${type}')">
+                    <div class="plant-info">
+                        <span style="font-size: 0.8rem; color: #7f8c8d;">${icon} ${item.category}</span>
+                        <h3 style="margin: 5px 0;">${item.name}</h3>
+                        <div class="plant-price">$${item.price.toFixed(2)}</div>
+                        <div style="font-size: 0.9rem; color: ${item.quantity < 5 ? '#e74c3c' : '#27ae60'}; margin-bottom:15px;">
+                            Available Stock: ${item.quantity}
+                        </div>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
+                            <button class="buy-btn" style="background:#eee; color:#333;" onclick="event.stopPropagation(); showItemDetails(${jsonItem}, '${type}')">Details</button>
+                            <button class="buy-btn" onclick="event.stopPropagation(); showItemDetails(${jsonItem}, '${type}')">Buy Now</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function toggleCart() {
+            const panel = document.getElementById('cartPanel');
+            panel.style.right = panel.style.right === '0px' ? '-400px' : '0px';
+            renderCart();
+        }
+
+        function showItemDetails(item, type) {
+            const body = document.getElementById('modalBody');
+            const icon = type === 'plant' ? '🌿' : '🛠️';
+            const jsonItem = JSON.stringify(item).replace(/"/g, '&quot;');
+
+            body.innerHTML = `
+                <h2 style="color:var(--dark-green);">${icon} ${item.name}</h2>
+                <div style="margin:20px 0; border-top:1px solid #eee; padding-top:20px;">
+                    <p><strong>Category:</strong> ${item.category}</p>
+                    <p><strong>Stock:</strong> ${item.quantity} available</p>
+                    <p><strong>Price:</strong> $${item.price.toFixed(2)}</p>
+                    ${type === 'plant' ? `<p><strong>Growth Stage:</strong> ${item.growthStage || 'N/A'}</p>` : `<p><strong>Description:</strong> ${item.description || 'N/A'}</p>`}
+                    
+                    <div style="margin-top:20px;">
+                        <label style="font-weight:600; display:block; margin-bottom:10px;">Select Quantity:</label>
+                        <input type="number" id="purchaseQty" value="1" min="1" max="${item.quantity}" 
+                               style="width: 100%; padding: 12px; margin-bottom: 20px; border: 1px solid #ddd; border-radius: 10px; outline:none;">
+                    </div>
+                </div>
+                <div style="display:grid; grid-template-columns: 1fr 1fr; gap:15px;">
+                    <button class="buy-btn" style="background:#eee; color:#333;" onclick="addToCart(${jsonItem}, '${type}')">Add to Cart</button>
+                    <button class="buy-btn" onclick="processQuickBuy(${jsonItem}, '${type}')">Buy Now</button>
+                </div>
+            `;
+            document.getElementById('shopModal').style.display = 'flex';
+        }
+
+        function addToCart(item, type) {
+            const qty = parseInt(document.getElementById('purchaseQty').value);
+            if (!qty || qty < 1) return alert('Please enter a valid quantity');
+            if (qty > item.quantity) return alert('Not enough stock available!');
+
+            const existing = cart.find(c => c.id === item.id && c.type === type);
+            if (existing) {
+                existing.qty += qty;
+            } else {
+                cart.push({ ...item, qty, type });
+            }
+
+            updateCartUI();
+            closeModal();
+            toggleCart();
+        }
+
+        function updateCartUI() {
+            document.getElementById('cartCount').innerText = cart.reduce((sum, item) => sum + item.qty, 0);
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartItems');
+            const totalEl = document.getElementById('cartTotal');
+            container.innerHTML = '';
+            let total = 0;
+
+            if (cart.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:#999; margin-top:50px;">Your cart is empty</p>';
+                totalEl.innerText = '$0.00';
+                return;
+            }
+
+            cart.forEach((item, index) => {
+                const subtotal = item.price * item.qty;
+                total += subtotal;
+                const icon = item.type === 'plant' ? '🌿' : '🛠️';
+                container.innerHTML += `
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px; padding-bottom:15px; border-bottom:1px solid #f9f9f9;">
+                        <div style="flex:1;">
+                            <div style="font-weight:600;">${icon} ${item.name}</div>
+                            <div style="font-size:0.8rem; color:#666;">$${item.price.toFixed(2)} &times; ${item.qty}</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-weight:600; color:#27ae60;">$${subtotal.toFixed(2)}</div>
+                            <div style="margin-top:5px;">
+                                <button onclick="checkoutSpecific(${index})" style="background:#27ae60; color:white; border:none; padding:3px 8px; border-radius:5px; font-size:0.7rem; cursor:pointer; margin-right:5px;">Buy</button>
+                                <span onclick="removeFromCart(${index})" style="color:#e74c3c; cursor:pointer; font-size:0.8rem;">Remove</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            totalEl.innerText = `$${total.toFixed(2)}`;
+        }
+
+        async function checkoutSpecific(index) {
+            const item = cart[index];
+            if (confirm(`Purchase ${item.qty} x ${item.name}?`)) {
+                await completeSale(item.id, item.qty, item.type);
+                cart.splice(index, 1);
+                updateCartUI();
+                renderCart();
+            }
+        }
+
+        function removeFromCart(index) {
+            cart.splice(index, 1);
+            updateCartUI();
+            renderCart();
+        }
+
+        async function processQuickBuy(item, type) {
+            const qty = parseInt(document.getElementById('purchaseQty').value);
+            if (!qty || qty < 1) return alert('Please enter a valid quantity');
+            if (qty > item.quantity) return alert('Not enough stock available!');
+
+            if (confirm(`Confirm purchase of ${qty} x ${item.name}?`)) {
+                await completeSale(item.id, qty, type);
+            }
+        }
+
+        async function completeSale(itemId, quantity, type) {
+            const payload = { quantity: quantity };
+            if (type === 'plant') payload.plant = { id: itemId };
+            else if (type === 'tool') payload.tool = { id: itemId };
+            else payload.seed = { id: itemId };
+
+            const response = await fetch('/api/sales', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (response.ok) {
+                const sale = await response.json();
+                generateBill(sale);
+                loadShop();
+            } else {
+                const err = await response.text();
+                alert('Error processing sale: ' + err);
+            }
+        }
+
+        async function checkoutCart() {
+            if (cart.length === 0) return alert('Your cart is empty!');
+            if (confirm('Proceed to checkout all items in your cart?')) {
+                for (const item of cart) {
+                    await completeSale(item.id, item.qty, item.type);
+                }
+                cart = [];
+                updateCartUI();
+                toggleCart();
+                alert('Checkout successful! Bills generated for each item.');
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('shopModal').style.display = 'none';
+        }
+
+        function generateBill(sale) {
+            const body = document.getElementById('modalBody');
+            const itemName = sale.plant ? `🌿 ${sale.plant.name}` : sale.tool ? `🛠️ ${sale.tool.name}` : `🌱 ${sale.seed.name}`;
+            body.innerHTML = `
+                <div style="text-align:center; margin-bottom:20px;">
+                    <h2 style="color:#27ae60; margin:0;">INVOICE</h2>
+                    <p style="font-size:0.8rem; color:#999;">Nursery Management System</p>
+                </div>
+                <div style="padding:20px; border:1px dashed #ddd; background:#fcfcfc; border-radius:10px;">
+                    <p style="margin:5px 0;"><strong>Order ID:</strong> #SALE-${sale.id}</p>
+                    <p style="margin:5px 0;"><strong>Product:</strong> ${itemName}</p>
+                    <p style="margin:5px 0;"><strong>Quantity:</strong> ${sale.quantity}</p>
+                    <hr style="border:0; border-top:1px solid #ddd; margin:15px 0;">
+                    <h3 style="text-align:right; margin:0; color:#27ae60;">Total Paid: $${sale.totalPrice.toFixed(2)}</h3>
+                </div>
+                <button class="buy-btn" onclick="closeModal()" style="width:100%; margin-top:20px;">Done</button>
+            `;
+            document.getElementById('shopModal').style.display = 'flex';
+        }
+
+        document.addEventListener('DOMContentLoaded', loadShop);
+    </script>
+</body>
+
+</html>
