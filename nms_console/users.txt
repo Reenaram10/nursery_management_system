@@ -1,0 +1,4 @@
+admin,admin123,ADMIN
+staff,staff123,STAFF
+user,user123,CUSTOMER
+Reena,1234,CUSTOMER

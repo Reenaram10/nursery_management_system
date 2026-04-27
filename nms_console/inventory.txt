@@ -1,0 +1,2 @@
+PLANT,1,Tulip,50.00,5,Universal,Seedling
+TOOL,1,Pliers,50.00,4,Steel,Manual
